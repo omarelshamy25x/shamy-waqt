@@ -42,13 +42,19 @@ The other libraries in this family: shamy-arabic-nlp (normalization and Arabizi)
 
 ## What it does
 
-`humanize(delta, future=False)` says how far a `timedelta` is. Under a minute it says `دلوقتي`
-(now), between one and two days it says `امبارح` or `بكرا`, and everything else uses the real
-plural forms: `من ساعة`, `من ساعتين`, `من 3 ساعات`, `بعد شهر`, `من سنة`.
+`humanize(delta, future=False)` says how far a `timedelta` is using approximate elapsed-time
+buckets. Under 45 seconds it says `دلوقتي` (now), between 24 and 36 hours it says `امبارح`
+or `بكرا`, and everything else uses the real plural forms: `من ساعة`, `من ساعتين`,
+`من 3 ساعات`, `بعد شهر`, `من سنة`. A delta alone cannot tell which calendar day it names.
 
-`humanize_between(moment, now=None)` picks the direction from the two datetimes.
+`humanize_between(moment, now=None)` picks the direction from the two datetimes. For spans
+from 24 hours to under a week, it counts calendar dates: yesterday is `امبارح`, tomorrow is
+`بكرا`, the day before yesterday is `أول امبارح`, and the day after tomorrow is `بعد بكرة`.
+Other day-scale phrases use the calendar day count. Spans under 24 hours keep the existing
+minute/hour wording, even across midnight; spans of a week or more keep approximate units.
 
-`parse_relative(text, now=None)` reads `دلوقتي`, `بكرة`, `امبارح`, and a direction with a number
+`parse_relative(text, now=None)` reads `دلوقتي`, `بكرة`, `امبارح`, `أول امبارح`, `بعد بكرة`,
+and a direction with a number
 and a unit: `بعد 3 أيام`, `من ساعتين`, `قبل ٥ دقايق`, `بعد نص ساعة`. Arabic-Indic digits and the
 number words are both accepted, and the dual carries its own number: `ساعتين` is two hours, not
 one. Text with no relative time, or with both directions in it, raises `ValueError` instead of

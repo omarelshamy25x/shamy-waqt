@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `humanize_between` uses calendar dates for spans from 24 hours to under a week, so yesterday
+  and tomorrow are not confused with two days away. It says `أول امبارح` and `بعد بكرة` for
+  the two-day calendar phrases, which `parse_relative` now matches before their shorter forms.
+  Sub-day wording and `humanize(delta)`'s approximate elapsed-time buckets are unchanged.
+
 ## 0.1.0
 
 - `humanize` and `humanize_between` say how far away a span is in Egyptian Arabic, with the
