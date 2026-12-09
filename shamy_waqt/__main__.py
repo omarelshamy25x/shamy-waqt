@@ -37,14 +37,19 @@ def main(argv=None) -> int:
     parser.add_argument("--humanize", metavar="SPAN", help="say how far a span is, in the future")
     parser.add_argument("--ago", metavar="SPAN", help="say how far a span is, in the past")
     parser.add_argument("--parse", action="store_true", help="read a relative time from the text")
-    parser.add_argument("--month", metavar="N", type=int, help="the Egyptian name of month N")
+    parser.add_argument("--month", metavar="N", type=int, help="the name of month N")
+    parser.add_argument(
+        "--region",
+        default="egypt",
+        help="month name region (default: egypt)",
+    )
     parser.add_argument("--weekday", metavar="YYYY-MM-DD", help="the day of the week for a date")
     parser.add_argument("--version", action="version", version="shamy-waqt " + __version__)
     args = parser.parse_args(argv)
 
     try:
         if args.month is not None:
-            result = month_name(args.month)
+            result = month_name(args.month, region=args.region)
         elif args.weekday:
             result = weekday_name(_dt.date.fromisoformat(args.weekday))
         elif args.humanize:

@@ -61,8 +61,9 @@ one. Text with no relative time, or with both directions in it, raises `ValueErr
 guessing.
 
 `plural(count, unit_index)` gives the unit word alone, which is what you need when you build the
-sentence yourself. `month_name(month)` gives the Egyptian Gregorian month, `weekday_name(date)`
-the day, with the week starting on Saturday.
+sentence yourself. `month_name(month, region="egypt")` gives the Gregorian month name for
+`"egypt"` (default) or `"levant"` (Syria, Lebanon, Jordan, Palestine and Iraq),
+`weekday_name(date)` the day, with the week starting on Saturday.
 
 ## What it does not do
 
@@ -70,9 +71,6 @@ the day, with the week starting on Saturday.
   back as seven days. Never store the phrase; store the timestamp.
 - **It is Egyptian Arabic, not Modern Standard.** `غدا` and `أمس` are accepted when reading,
   because people paste them, but the library writes the Cairene forms.
-- **It knows one set of month names.** `يناير` to `ديسمبر` is the Egyptian set; the Levant and
-  Iraq use a different one (`كانون الثاني`, `شباط`, ...), which is not implemented yet and is
-  filed as an issue rather than half-done.
 - **It does not do time zones.** A `timedelta` has no zone, and `parse_relative` returns a naive
   datetime like the one you pass in. Convert to UTC yourself if the input is aware.
 - **It does not parse absolute dates.** `٣ ديسمبر` and `2026-12-03` are a date-parsing job, not
@@ -85,6 +83,7 @@ shamy-waqt --humanize 3d           # بعد 3 أيام
 shamy-waqt --ago 2h                # من ساعتين
 shamy-waqt --parse "بعد 3 أيام"     # the moment, as an ISO timestamp
 shamy-waqt --month 1               # يناير
+shamy-waqt --month 1 --region levant  # كانون الثاني
 shamy-waqt --weekday 2026-12-05    # السبت
 ```
 

@@ -9,7 +9,9 @@ import pytest
 
 import shamy_waqt
 from shamy_waqt import (
+    LEVANT_MONTHS,
     MONTHS,
+    REGIONS,
     WEEKDAYS,
     humanize,
     humanize_between,
@@ -192,7 +194,36 @@ def test_parsing_rejects_a_non_string():
 def test_there_are_twelve_egyptian_months():
     assert len(MONTHS) == 12
     assert month_name(1) == "يناير"
+    assert month_name(1, region="egypt") == "يناير"
     assert month_name(12) == "ديسمبر"
+
+
+@pytest.mark.parametrize(
+    "month, expected",
+    [
+        (1, "كانون الثاني"),
+        (2, "شباط"),
+        (3, "آذار"),
+        (4, "نيسان"),
+        (5, "أيار"),
+        (6, "حزيران"),
+        (7, "تموز"),
+        (8, "آب"),
+        (9, "أيلول"),
+        (10, "تشرين الأول"),
+        (11, "تشرين الثاني"),
+        (12, "كانون الأول"),
+    ],
+)
+def test_there_are_twelve_levantine_months(month, expected):
+    assert len(LEVANT_MONTHS) == 12
+    assert set(REGIONS) == {"egypt", "levant"}
+    assert month_name(month, region="levant") == expected
+
+
+def test_month_name_rejects_an_unknown_region():
+    with pytest.raises(ValueError, match="egypt, levant"):
+        month_name(1, region="gulf")
 
 
 @pytest.mark.parametrize("month", [0, 13, -1])
@@ -255,6 +286,25 @@ def test_the_cli_parses_a_relative_time():
 def test_the_cli_names_a_month():
     out = _run([sys.executable, "-m", "shamy_waqt", "--month", "1"], capture_output=True, check=True)
     assert out.stdout.strip() == "يناير"
+
+
+def test_the_cli_names_a_levantine_month():
+    out = _run(
+        [sys.executable, "-m", "shamy_waqt", "--month", "1", "--region", "levant"],
+        capture_output=True,
+        check=True,
+    )
+    assert out.stdout.strip() == "كانون الثاني"
+
+
+def test_the_cli_reports_an_unknown_region_without_a_traceback():
+    out = _run(
+        [sys.executable, "-m", "shamy_waqt", "--month", "1", "--region", "gulf"],
+        capture_output=True,
+    )
+    assert out.returncode == 1
+    assert "error:" in out.stderr
+    assert "Traceback" not in out.stderr
 
 
 def test_the_cli_names_a_weekday():

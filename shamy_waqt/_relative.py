@@ -27,6 +27,29 @@ MONTHS = (
     "\u062f\u064a\u0633\u0645\u0628\u0631",
 )
 
+#: The Levantine and Iraqi Gregorian month names (Syria, Lebanon, Jordan, Palestine, Iraq),
+#: January first, following Unicode CLDR (ar_LB / ar_SY / ar_JO / ar_PS / ar_IQ).
+LEVANT_MONTHS = (
+    "\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u062b\u0627\u0646\u064a",
+    "\u0634\u0628\u0627\u0637",
+    "\u0622\u0630\u0627\u0631",
+    "\u0646\u064a\u0633\u0627\u0646",
+    "\u0623\u064a\u0627\u0631",
+    "\u062d\u0632\u064a\u0631\u0627\u0646",
+    "\u062a\u0645\u0648\u0632",
+    "\u0622\u0628",
+    "\u0623\u064a\u0644\u0648\u0644",
+    "\u062a\u0634\u0631\u064a\u0646 \u0627\u0644\u0623\u0648\u0644",
+    "\u062a\u0634\u0631\u064a\u0646 \u0627\u0644\u062b\u0627\u0646\u064a",
+    "\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u0623\u0648\u0644",
+)
+
+#: Supported month-name regions, keyed by region name.
+REGIONS = {
+    "egypt": MONTHS,
+    "levant": LEVANT_MONTHS,
+}
+
 #: The week, starting on Saturday, which is how the week is printed in Egypt.
 WEEKDAYS = (
     "\u0627\u0644\u0633\u0628\u062a",
@@ -260,15 +283,19 @@ def parse_relative(text: str, now=None):
     return now + _dt.timedelta(seconds=seconds if future else -seconds)
 
 
-def month_name(month: int) -> str:
-    """The Egyptian name of a Gregorian month, 1 to 12."""
+def month_name(month: int, region: str = "egypt") -> str:
+    """The Gregorian month name for ``month`` (1 to 12) in ``region``."""
     # bool is an int in Python, but True is not a month. A float is rejected too:
     # 1.5 has no answer, and a float month usually means a parse went wrong.
     if isinstance(month, bool) or not isinstance(month, int):
         raise TypeError("month_name() expects an int, got %s" % type(month).__name__)
     if not 1 <= month <= 12:
         raise ValueError("month must be 1 to 12, got %r" % month)
-    return MONTHS[month - 1]
+    if region not in REGIONS:
+        raise ValueError(
+            "unknown region %r; expected one of: %s" % (region, ", ".join(REGIONS))
+        )
+    return REGIONS[region][month - 1]
 
 
 def weekday_name(moment) -> str:
