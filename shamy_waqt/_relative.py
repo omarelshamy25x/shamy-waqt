@@ -75,13 +75,29 @@ UNITS = (
 
 #: The words the parser accepts for each unit, keyed by the index in :data:`UNITS`.
 UNIT_WORDS = (
-    ("\u0633\u0646\u0629", "\u0633\u0646\u0629", "\u0633\u0646\u062a\u064a\u0646", "\u0633\u0646\u064a\u0646", "\u0633\u0646\u0648\u0627\u062a", "\u0639\u0627\u0645", "\u0639\u0627\u0645\u064a\u0646"),
+    ("\u0633\u0646\u0629", "\u0633\u0646\u062a\u064a\u0646", "\u0633\u0646\u064a\u0646", "\u0633\u0646\u0648\u0627\u062a", "\u0639\u0627\u0645", "\u0639\u0627\u0645\u064a\u0646"),
     ("\u0634\u0647\u0631", "\u0634\u0647\u0631\u064a\u0646", "\u0634\u0647\u0648\u0631"),
     ("\u0623\u0633\u0628\u0648\u0639", "\u0623\u0633\u0628\u0648\u0639\u064a\u0646", "\u0623\u0633\u0627\u0628\u064a\u0639"),
     ("\u064a\u0648\u0645", "\u064a\u0648\u0645\u064a\u0646", "\u0623\u064a\u0627\u0645"),
     ("\u0633\u0627\u0639\u0629", "\u0633\u0627\u0639\u062a\u064a\u0646", "\u0633\u0627\u0639\u0627\u062a"),
     ("\u062f\u0642\u064a\u0642\u0629", "\u062f\u0642\u064a\u0642\u062a\u064a\u0646", "\u062f\u0642\u0627\u064a\u0642", "\u062f\u0642\u0627\u0626\u0642"),
     ("\u062b\u0627\u0646\u064a\u0629", "\u062b\u0627\u0646\u064a\u062a\u064a\u0646", "\u062b\u0648\u0627\u0646\u064a"),
+)
+
+#: The dual forms, which carry their own number: سنتين and عامين are two years, ساعتين two hours.
+#: Named here rather than read from a position in :data:`UNIT_WORDS`, so a row with a second
+#: word for the singular, like عام next to سنة, cannot turn a singular into a dual.
+DUAL_WORDS = frozenset(
+    (
+        "\u0633\u0646\u062a\u064a\u0646",
+        "\u0639\u0627\u0645\u064a\u0646",
+        "\u0634\u0647\u0631\u064a\u0646",
+        "\u0623\u0633\u0628\u0648\u0639\u064a\u0646",
+        "\u064a\u0648\u0645\u064a\u0646",
+        "\u0633\u0627\u0639\u062a\u064a\u0646",
+        "\u062f\u0642\u064a\u0642\u062a\u064a\u0646",
+        "\u062b\u0627\u0646\u064a\u062a\u064a\u0646",
+    )
 )
 
 #: The words that mean "now", "yesterday" and "tomorrow".
@@ -277,7 +293,7 @@ def parse_relative(text: str, now=None):
     count = _find_count(stripped)
     if count is None:
         # The dual word carries its own number: ساعتين is two hours, not one.
-        count = 2 if word == UNIT_WORDS[unit_index][1] else 1
+        count = 2 if word in DUAL_WORDS else 1
     seconds = count * UNITS[unit_index][0]
     future = any(word in stripped for word in _FUTURE)
     past = any(word in stripped for word in _PAST)

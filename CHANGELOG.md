@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `parse_relative` reads `سنة` and `عام` as one year and `سنتين` and `عامين` as two. They were
+  swapped, so `humanize()`'s own year phrases read back as the wrong span. The dual words are
+  now listed in `DUAL_WORDS` instead of being found by their position in `UNIT_WORDS`.
 - `humanize_between` uses calendar dates for spans from 24 hours to under a week, so yesterday
   and tomorrow are not confused with two days away. It says `أول امبارح` and `بعد بكرة` for
   the two-day calendar phrases, which `parse_relative` now matches before their shorter forms.
