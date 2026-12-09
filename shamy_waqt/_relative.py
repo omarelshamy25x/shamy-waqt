@@ -236,6 +236,10 @@ def parse_relative(text: str, now=None):
 
 def month_name(month: int) -> str:
     """The Egyptian name of a Gregorian month, 1 to 12."""
+    # bool is an int in Python, but True is not a month. A float is rejected too:
+    # 1.5 has no answer, and a float month usually means a parse went wrong.
+    if isinstance(month, bool) or not isinstance(month, int):
+        raise TypeError("month_name() expects an int, got %s" % type(month).__name__)
     if not 1 <= month <= 12:
         raise ValueError("month must be 1 to 12, got %r" % month)
     return MONTHS[month - 1]

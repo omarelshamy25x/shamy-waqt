@@ -162,6 +162,18 @@ def test_a_month_outside_the_year_is_refused(month):
         month_name(month)
 
 
+@pytest.mark.parametrize("month", ["1", 1.0, None, True, False])
+def test_month_name_rejects_a_non_integer(month):
+    with pytest.raises(TypeError, match="month_name"):
+        month_name(month)
+
+
+@pytest.mark.parametrize("month", [0, 13])
+def test_month_name_still_rejects_an_integer_out_of_range(month):
+    with pytest.raises(ValueError):
+        month_name(month)
+
+
 def test_the_week_starts_on_saturday():
     assert len(WEEKDAYS) == 7
     assert WEEKDAYS[0] == "السبت"
