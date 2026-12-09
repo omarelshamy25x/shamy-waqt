@@ -16,7 +16,9 @@ number can replace.
 from __future__ import annotations
 
 from ._relative import (
+    LEVANT_MONTHS,
     MONTHS,
+    REGIONS,
     UNITS,
     UNIT_WORDS,
     WEEKDAYS,
@@ -38,6 +40,8 @@ __all__ = [
     "month_name",
     "weekday_name",
     "MONTHS",
+    "LEVANT_MONTHS",
+    "REGIONS",
     "WEEKDAYS",
     "UNITS",
     "UNIT_WORDS",
