@@ -156,6 +156,13 @@ def test_there_are_twelve_egyptian_months():
     assert month_name(12) == "ديسمبر"
 
 
+@pytest.mark.parametrize("month", ["1", 1.0, None, True])
+def test_month_name_rejects_a_non_integer(month):
+    with pytest.raises(TypeError) as caught:
+        month_name(month)
+    assert "month_name" in str(caught.value)
+
+
 @pytest.mark.parametrize("month", [0, 13, -1])
 def test_a_month_outside_the_year_is_refused(month):
     with pytest.raises(ValueError):
