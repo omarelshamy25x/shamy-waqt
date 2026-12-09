@@ -4,6 +4,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/shamy-waqt.svg)](https://pypi.org/project/shamy-waqt/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![tests](https://github.com/omarelshamy25x/shamy-waqt/actions/workflows/tests.yml/badge.svg)](https://github.com/omarelshamy25x/shamy-waqt/actions/workflows/tests.yml)
+[![docs](https://img.shields.io/badge/docs-shamy%20hub-d7613c)](https://omarelshamy25x.github.io/shamy/)
 
 Relative time in Egyptian Arabic, both directions.
 
