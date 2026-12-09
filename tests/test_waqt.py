@@ -97,6 +97,35 @@ def test_humanize_between_picks_the_direction():
     assert humanize_between(NOW - dt.timedelta(days=3), NOW) == "من 3 أيام"
 
 
+@pytest.mark.parametrize(
+    "now, moment, expected",
+    [
+        (dt.datetime(2026, 12, 9, 23), dt.datetime(2026, 12, 8, 5), "امبارح"),
+        (dt.datetime(2026, 12, 9, 1), dt.datetime(2026, 12, 10, 23), "بكرا"),
+        (dt.datetime(2026, 12, 9, 1), dt.datetime(2026, 12, 7, 23), "أول امبارح"),
+        (dt.datetime(2026, 12, 9, 23), dt.datetime(2026, 12, 7, 1), "أول امبارح"),
+        (dt.datetime(2026, 12, 9, 23), dt.datetime(2026, 12, 11, 5), "بعد بكرة"),
+        (dt.datetime(2026, 12, 9, 1), dt.datetime(2026, 12, 11, 23), "بعد بكرة"),
+        (dt.datetime(2026, 12, 9, 23), dt.datetime(2026, 12, 12, 1), "بعد 3 أيام"),
+        (dt.datetime(2026, 12, 9, 1), dt.datetime(2026, 12, 6, 23), "من 3 أيام"),
+        (dt.datetime(2026, 12, 31, 1), dt.datetime(2027, 1, 1, 23), "بكرا"),
+        (dt.datetime(2027, 1, 1, 23), dt.datetime(2026, 12, 31, 1), "امبارح"),
+        (dt.datetime(2026, 12, 9, 23), dt.datetime(2026, 12, 16, 1), "بعد 7 أيام"),
+    ],
+)
+def test_humanize_between_names_the_calendar_day_and_reads_it_back(now, moment, expected):
+    assert humanize_between(moment, now) == expected
+    assert parse_relative(expected, now).date() == moment.date()
+
+
+@pytest.mark.parametrize("minutes", [0, 10, 60, 180, 1439])
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_humanize_between_preserves_subday_phrases(minutes, direction):
+    now = dt.datetime(2026, 12, 9, 23, 50)
+    delta = dt.timedelta(minutes=minutes * direction)
+    assert humanize_between(now + delta, now) == humanize(delta, future=direction > 0)
+
+
 # --- reading it back -------------------------------------------------------
 
 
@@ -115,6 +144,16 @@ def test_humanize_between_picks_the_direction():
 )
 def test_a_relative_time_is_read_back(text, expected):
     assert parse_relative(text, NOW) == expected
+
+
+@pytest.mark.parametrize("text", ["بعد بكرة", "بعد بكرا", "بعد بكره", "بعد غدا", "بعد  بكرة"])
+def test_day_after_tomorrow_is_matched_before_tomorrow(text):
+    assert parse_relative(text, NOW) == NOW + dt.timedelta(days=2)
+
+
+@pytest.mark.parametrize("text", ["أول امبارح", "اول امبارح", "أول أمس", "أول\tامبارح"])
+def test_day_before_yesterday_is_matched_before_yesterday(text):
+    assert parse_relative(text, NOW) == NOW - dt.timedelta(days=2)
 
 
 def test_saying_it_and_reading_it_agree_where_the_span_is_exact():

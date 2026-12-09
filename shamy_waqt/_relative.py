@@ -138,8 +138,9 @@ def humanize(delta, future: bool = False) -> str:
     """Say how far away ``delta`` is, in Egyptian Arabic.
 
     ``delta`` is a :class:`datetime.timedelta`. With ``future`` the phrase starts with بعد,
-    otherwise with من. Under a minute it says "دلوقتي" (now), between a day and two it says
-    yesterday or tomorrow, because that is what a person would say.
+    otherwise with من. Under 45 seconds it says "دلوقتي" (now), and between 24 and 36 hours
+    it says yesterday or tomorrow. These elapsed-time buckets are approximate: a timedelta
+    has no calendar dates. Use :func:`humanize_between` for calendar-correct day phrases.
     """
     if not isinstance(delta, _dt.timedelta):
         raise TypeError("humanize() expects a timedelta, got %s" % type(delta).__name__)
@@ -166,9 +167,25 @@ def humanize(delta, future: bool = False) -> str:
 
 
 def humanize_between(moment, now=None) -> str:
-    """Say how far ``moment`` is from ``now``, in the past or the future."""
+    """Say how far ``moment`` is from ``now``, using dates for day-scale phrases.
+
+    Spans under 24 hours keep the minute/hour wording. From 24 hours to under a week,
+    count calendar days; larger spans keep :func:`humanize`'s approximate unit buckets.
+    """
     now = now or _dt.datetime.now()
-    return humanize(moment - now, future=moment > now)
+    delta = moment - now
+    if 24 * 3600 <= abs(delta.total_seconds()) < 7 * 24 * 3600:
+        days = (moment.date() - now.date()).days
+        day_names = {
+            -2: "\u0623\u0648\u0644 \u0627\u0645\u0628\u0627\u0631\u062d",
+            -1: "\u0627\u0645\u0628\u0627\u0631\u062d",
+            1: "\u0628\u0643\u0631\u0627",
+            2: "\u0628\u0639\u062f \u0628\u0643\u0631\u0629",
+        }
+        if days in day_names:
+            return day_names[days]
+        return _phrase(abs(days), 3, future=days > 0)
+    return humanize(delta, future=moment > now)
 
 
 def _find_unit(text: str):
@@ -199,7 +216,8 @@ def _find_count(text: str):
 def parse_relative(text: str, now=None):
     """Read a relative time and return the moment it points at.
 
-    Accepts ``دلوقتي``, ``بكرة``, ``امبارح``, and a direction with a number and a unit:
+    Accepts ``دلوقتي``, ``بكرة``, ``امبارح``, ``بعد بكرة``, ``أول امبارح``,
+    and a direction with a number and a unit:
     ``بعد 3 أيام``, ``من ساعتين``, ``قبل ٥ دقايق``. Raises ``ValueError`` when the text holds no
     relative time rather than guessing, because a wrong date is worse than no date.
     """
@@ -210,6 +228,14 @@ def parse_relative(text: str, now=None):
     for word in NOW_WORDS:
         if word in stripped:
             return now
+    # Match the two-day phrases before their shorter tomorrow/yesterday words.
+    day_text = " ".join(stripped.split())
+    for word in TOMORROW_WORDS:
+        if "\u0628\u0639\u062f " + word in day_text:
+            return now + _dt.timedelta(days=2)
+    for word in YESTERDAY_WORDS:
+        if any(prefix + word in day_text for prefix in ("\u0623\u0648\u0644 ", "\u0627\u0648\u0644 ")):
+            return now - _dt.timedelta(days=2)
     for word in TOMORROW_WORDS:
         if word in stripped:
             return now + _dt.timedelta(days=1)
