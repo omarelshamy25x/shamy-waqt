@@ -58,7 +58,9 @@ and a direction with a number
 and a unit: `بعد 3 أيام`, `من ساعتين`, `قبل ٥ دقايق`, `بعد نص ساعة`. Arabic-Indic digits and the
 number words are both accepted, and the dual carries its own number: `ساعتين` is two hours, not
 one. Text with no relative time, or with both directions in it, raises `ValueError` instead of
-guessing.
+guessing. Fractional counts accept the ASCII dot (`1.5`) and Arabic decimal separator
+(`١٫٥`). Commas and digit-grouping separators inside numbers (such as `1,5` or `1,000`)
+are ambiguous and raise `ValueError` instead of truncating the count.
 
 `plural(count, unit_index)` gives the unit word alone, which is what you need when you build the
 sentence yourself. `month_name(month, region="egypt")` gives the Gregorian month name for

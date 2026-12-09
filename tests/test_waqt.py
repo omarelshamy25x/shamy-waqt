@@ -188,6 +188,35 @@ def test_parsing_rejects_a_non_string():
         parse_relative(3, NOW)
 
 
+@pytest.mark.parametrize(
+    "number, minutes",
+    [
+        ("1.5", 90),
+        ("2.75", 165),
+        ("0.5", 30),
+        ("1\u066b5", 90),
+        ("\u0661\u066b\u0665", 90),
+        ("\u06f1\u066b\u06f5", 90),
+        ("3", 180),
+    ],
+)
+def test_fractional_relative_time(number, minutes):
+    text = "\u0642\u0628\u0644 " + number + " \u0633\u0627\u0639\u0629"
+    assert parse_relative(text, NOW) == NOW - dt.timedelta(minutes=minutes)
+
+
+@pytest.mark.parametrize("number", ["1,5", "1,25", "1,000", "1\u066c000", "1.2.3", "1,,5", "1.5,2"])
+def test_ambiguous_or_malformed_numeric_counts_are_refused(number):
+    text = "\u0628\u0639\u062f " + number + " \u064a\u0648\u0645"
+    with pytest.raises(ValueError) as exc:
+        parse_relative(text, NOW)
+    assert text in str(exc.value)
+
+
+def test_fractional_days_with_arabic_decimal_separator():
+    assert parse_relative("\u0628\u0639\u062f 2\u066b5 \u0623\u064a\u0627\u0645", NOW) == NOW + dt.timedelta(days=2.5)
+
+
 # --- the calendar ----------------------------------------------------------
 
 
