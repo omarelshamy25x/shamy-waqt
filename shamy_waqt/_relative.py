@@ -204,9 +204,14 @@ def _find_unit(text: str):
 def _find_count(text: str):
     """The number in ``text``, as digits or as a word."""
     digits = _to_ascii_digits(text)
-    match = re.search(r"\d+(?:\.\d+)?", digits)
+    # Read the complete numeric token before deciding whether it is valid.
+    # A comma can mean a decimal or thousands separator; do not guess.
+    match = re.search(r"\d+(?:[.,\u066b\u066c]+\d+)*", digits)
     if match:
-        return float(match.group())
+        number = match.group()
+        if not re.fullmatch(r"\d+(?:[.\u066b]\d+)?", number):
+            raise ValueError("ambiguous or malformed number in %r" % text)
+        return float(number.replace("\u066b", "."))
     for word, value in _NUMBER_WORDS.items():
         if word in text:
             return value
