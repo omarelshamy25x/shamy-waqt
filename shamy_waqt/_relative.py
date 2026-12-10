@@ -117,7 +117,8 @@ _NUMBER_WORDS = {
     "\u0648\u0627\u062d\u062f": 1,
     "\u0648\u0627\u062d\u062f\u0629": 1,
     "\u0627\u062a\u0646\u064a\u0646": 2,
-    "\u0627\u062a\u0646\u064a\u0646": 2,
+    "\u0627\u062b\u0646\u064a\u0646": 2,  # MSA
+    "\u062b\u0644\u0627\u062b\u0629": 3,  # MSA
     "\u062a\u0644\u0627\u062a\u0629": 3,
     "\u062a\u0644\u0627\u062a": 3,
     "\u0623\u0631\u0628\u0639\u0629": 4,
@@ -127,8 +128,64 @@ _NUMBER_WORDS = {
     "\u062a\u0645\u0627\u0646\u064a\u0629": 8,
     "\u062a\u0633\u0639\u0629": 9,
     "\u0639\u0634\u0631\u0629": 10,
+    "\u0639\u0634\u0631\u064a\u0646": 20,
+    "\u062b\u0644\u0627\u062b\u064a\u0646": 30,
+    "\u0623\u0631\u0628\u0639\u064a\u0646": 40,
+    "\u062e\u0645\u0633\u064a\u0646": 50,
+    "\u0633\u062a\u064a\u0646": 60,
+    "\u0633\u0628\u0639\u064a\u0646": 70,
+    "\u062a\u0645\u0627\u0646\u064a\u0646": 80,
+    "\u062a\u0633\u0639\u064a\u0646": 90,
+    "\u0623\u0644\u0641\u064a\u0646": 2000,  # before ألف: ألف is its prefix
+    "\u0623\u0644\u0641": 1000,
+    "\u0645\u064a\u062a\u064a\u0646": 200,
+    "\u0645\u064a\u0629": 100,
     "\u0646\u0635": 0.5,
 }
+
+#: Number words the parser recognises as numbers but deliberately does not read:
+#: reading them wrong would be worse than refusing. Checked before the known
+#: words so "خمسة عشر" (fifteen) is refused instead of silently read as five.
+_UNREADABLE_NUMBER_WORDS = (
+    "\u062d\u062f\u0627\u0634\u0631",
+    "\u0623\u062d\u062f\u0639\u0634\u0631",
+    "\u0627\u062d\u062f\u0639\u0634\u0631",
+    "\u0627\u062a\u0646\u0627\u0634\u0631",
+    "\u0627\u062b\u0646\u0627\u0634\u0631",
+    "\u0627\u062b\u0646\u0627\u0639\u0634\u0631",
+    "\u0627\u062b\u0646\u0627 \u0639\u0634\u0631",
+    "\u062a\u0644\u0627\u062a\u0627\u0634\u0631",
+    "\u062b\u0644\u0627\u062b\u0629 \u0639\u0634\u0631",
+    "\u062b\u0644\u0627\u062b \u0639\u0634\u0631",
+    "\u0623\u0631\u0628\u0639\u062a\u0639\u0634\u0631",
+    "\u0627\u0631\u0628\u0639\u062a\u0639\u0634\u0631",
+    "\u0623\u0631\u0628\u0639\u0629 \u0639\u0634\u0631",
+    "\u062e\u0645\u0633\u0637\u0627\u0634\u0631",
+    "\u062e\u0645\u0633\u062a\u0627\u0634\u0631",
+    "\u062e\u0645\u0633\u0629 \u0639\u0634\u0631",
+    "\u0633\u062a\u0627\u0634\u0631",
+    "\u0633\u062a\u0629 \u0639\u0634\u0631",
+    "\u0633\u0628\u0639\u062a\u0639\u0634\u0631",
+    "\u0633\u0628\u0639\u0629 \u0639\u0634\u0631",
+    "\u062a\u0645\u0646\u062a\u0639\u0634\u0631",
+    "\u062a\u0645\u0627\u0646\u064a\u0629 \u0639\u0634\u0631",
+    "\u062a\u0633\u0639\u062a\u0639\u0634\u0631",
+    "\u062a\u0633\u0639\u0629 \u0639\u0634\u0631",
+    "\u0645\u0627\u0626\u062a\u064a\u0646",
+    "\u0645\u0626\u062a\u064a\u0646",
+    "\u062a\u0644\u0627\u062a\u0645\u064a\u0629",
+    "\u062b\u0644\u0627\u062b\u0645\u0627\u0626\u0629",
+    "\u062b\u0644\u0627\u062b \u0645\u0627\u0626\u0629",
+    "\u0623\u0631\u0628\u0639\u0645\u064a\u0629",
+    "\u062e\u0645\u0633\u0645\u064a\u0629",
+    "\u0633\u062a\u0645\u064a\u0629",
+    "\u0633\u0628\u0639\u0645\u064a\u0629",
+    "\u062a\u0633\u0639\u0645\u064a\u0629",
+    "\u0622\u0644\u0627\u0641",
+    "\u0645\u0644\u064a\u0648\u0646",
+    "\u0645\u0644\u064a\u0648\u0646\u064a\u0646",
+    "\u0645\u0644\u064a\u0627\u0631",
+)
 
 _PAST = ("\u0645\u0646", "\u0642\u0628\u0644")
 _FUTURE = ("\u0628\u0639\u062f",)
@@ -251,6 +308,11 @@ def _find_count(text: str):
         if not re.fullmatch(r"\d+(?:[.\u066b]\d+)?", number):
             raise ValueError("ambiguous or malformed number in %r" % text)
         return float(number.replace("\u066b", "."))
+    # A number word we know we cannot read is refused here, before the known
+    # words, so "خمسة عشر" is refused instead of silently read as five.
+    for word in _UNREADABLE_NUMBER_WORDS:
+        if word in text:
+            raise ValueError("cannot read the number word %r in %r" % (word, text))
     for word, value in _NUMBER_WORDS.items():
         if word in text:
             return value
