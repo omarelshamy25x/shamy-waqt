@@ -403,3 +403,66 @@ def test_the_cli_names_a_span_too_large_for_a_timedelta(flag, value):
     assert out.stdout == ""
     assert out.stderr.strip() == f"error: a span is too large; got {value!r}"
     assert "Traceback" not in out.stderr
+
+
+# --- number words beyond ten ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, days",
+    [
+        ("بعد عشرين يوم", 20),
+        ("بعد ثلاثين يوم", 30),
+        ("بعد أربعين يوم", 40),
+        ("بعد خمسين يوم", 50),
+        ("بعد ستين يوم", 60),
+        ("بعد سبعين يوم", 70),
+        ("بعد تمانين يوم", 80),
+        ("بعد تسعين يوم", 90),
+        ("بعد مية يوم", 100),
+        ("بعد ميتين يوم", 200),
+        ("بعد ألف يوم", 1000),
+        ("بعد ألفين يوم", 2000),
+        ("بعد ثلاثة يوم", 3),
+        ("بعد اثنين يوم", 2),
+    ],
+)
+def test_a_number_word_beyond_ten_names_its_own_number(text, days):
+    assert parse_relative(text, NOW) == NOW + dt.timedelta(days=days)
+
+
+def test_a_tens_word_names_minutes_too():
+    assert parse_relative("من عشرين دقيقة", NOW) == NOW - dt.timedelta(minutes=20)
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "أحدعشر",
+        "حداشر",
+        "اتناشر",
+        "خمسة عشر",
+        "تلاتاشر",
+        "ستة عشر",
+        "مائتين",
+        "ثلاثمائة",
+        "آلاف",
+        "مليون",
+    ],
+)
+def test_a_number_word_the_table_cannot_read_is_refused(word):
+    with pytest.raises(ValueError) as exc:
+        parse_relative("بعد " + word + " يوم", NOW)
+    assert word in str(exc.value)
+
+
+def test_the_known_words_keep_their_values():
+    assert parse_relative("بعد عشرة أيام", NOW) == NOW + dt.timedelta(days=10)
+    assert parse_relative("بعد تلاتة أيام", NOW) == NOW + dt.timedelta(days=3)
+    assert parse_relative("بعد نص ساعة", NOW) == NOW + dt.timedelta(minutes=30)
+
+
+def test_digits_and_duals_are_unchanged():
+    assert parse_relative("بعد ٢٠ يوم", NOW) == NOW + dt.timedelta(days=20)
+    assert parse_relative("من ساعتين", NOW) == NOW - dt.timedelta(hours=2)
+    assert parse_relative("بعد يوم", NOW) == NOW + dt.timedelta(days=1)
