@@ -164,6 +164,43 @@ def test_saying_it_and_reading_it_agree_where_the_span_is_exact():
         assert parse_relative(said, NOW) == NOW + dt.timedelta(days=days)
 
 
+@pytest.mark.parametrize(
+    "text, days",
+    [
+        ("بعد سنة", 365),
+        ("بعد عام", 365),
+        ("بعد سنتين", 730),
+        ("بعد عامين", 730),
+        ("من سنة", -365),
+        ("من سنتين", -730),
+        ("بعد 1 سنة", 365),
+        ("بعد 3 سنين", 1095),
+        ("بعد 3 سنوات", 1095),
+    ],
+)
+def test_a_year_word_names_its_own_number(text, days):
+    assert parse_relative(text, NOW) == NOW + dt.timedelta(days=days)
+
+
+UNIT_SECONDS = {
+    "minute": 60,
+    "hour": 3600,
+    "day": 24 * 3600,
+    "week": 7 * 24 * 3600,
+    "month": 30 * 24 * 3600,
+    "year": 365 * 24 * 3600,
+}
+
+
+@pytest.mark.parametrize("unit", sorted(UNIT_SECONDS))
+@pytest.mark.parametrize("count", [1, 2, 3])
+@pytest.mark.parametrize("future", [True, False])
+def test_every_unit_round_trips_at_one_two_and_three(unit, count, future):
+    span = dt.timedelta(seconds=count * UNIT_SECONDS[unit])
+    said = humanize(span, future=future)
+    assert parse_relative(said, NOW) == (NOW + span if future else NOW - span)
+
+
 def test_a_rounded_span_reads_back_rounded():
     # 10 days is said as a week, so it comes back as a week. That is the price of a human
     # phrase, and it is why humanize() is for display and never for storage.
