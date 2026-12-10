@@ -374,8 +374,16 @@ def test_the_cli_reports_an_unknown_region_without_a_traceback():
 
 
 def test_the_cli_names_a_weekday():
-    out = _run([sys.executable, "-m", "shamy_waqt", "--weekday", "2026-12-05"], capture_output=True, check=True)
-    assert out.stdout.strip() == "السبت"
+    out = _run([sys.executable, "-m", "shamy_waqt", "--weekday", "2026-12-10"], capture_output=True, check=True)
+    assert out.stdout.strip() == "الخميس"
+
+
+@pytest.mark.parametrize("value", ["2026-13-01", "2026-02-30", "nonsense", ""])
+def test_the_cli_explains_an_invalid_weekday_date(value):
+    out = _run([sys.executable, "-m", "shamy_waqt", "--weekday", value], capture_output=True)
+    assert out.returncode == 1
+    assert out.stdout == ""
+    assert out.stderr.strip() == f"error: --weekday expects a valid date (YYYY-MM-DD), got {value!r}"
 
 
 def test_the_cli_reports_a_bad_span_without_a_traceback():
