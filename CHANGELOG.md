@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `--humanize` and `--ago` answer a span too large for a `timedelta` with one line on stderr,
+  the way they already answer an unreadable span, instead of printing a traceback.
+
 - `parse_relative` reads `سنة` and `عام` as one year and `سنتين` and `عامين` as two. They were
   swapped, so `humanize()`'s own year phrases read back as the wrong span. The dual words are
   now listed in `DUAL_WORDS` instead of being found by their position in `UNIT_WORDS`.

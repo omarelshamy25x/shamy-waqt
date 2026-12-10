@@ -25,7 +25,10 @@ def _span(text: str) -> _dt.timedelta:
     if not match:
         raise ValueError("a span looks like 3d, 2h or 90m; got %r" % text)
     amount, unit = match.groups()
-    return _dt.timedelta(seconds=float(amount) * _SECONDS[unit.lower()])
+    try:
+        return _dt.timedelta(seconds=float(amount) * _SECONDS[unit.lower()])
+    except OverflowError:
+        raise ValueError("a span is too large; got %r" % text) from None
 
 
 def main(argv=None) -> int:

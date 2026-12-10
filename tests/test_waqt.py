@@ -391,3 +391,15 @@ def test_the_cli_reports_a_bad_span_without_a_traceback():
     assert out.returncode == 1
     assert "error:" in out.stderr
     assert "Traceback" not in out.stderr
+
+
+@pytest.mark.parametrize(
+    "flag,value",
+    [("--humanize", "1000000000d"), ("--ago", "3000000y"), ("--humanize", "999999999y")],
+)
+def test_the_cli_names_a_span_too_large_for_a_timedelta(flag, value):
+    out = _run([sys.executable, "-m", "shamy_waqt", flag, value], capture_output=True)
+    assert out.returncode == 1
+    assert out.stdout == ""
+    assert out.stderr.strip() == f"error: a span is too large; got {value!r}"
+    assert "Traceback" not in out.stderr
