@@ -50,8 +50,14 @@ def main(argv=None) -> int:
     try:
         if args.month is not None:
             result = month_name(args.month, region=args.region)
-        elif args.weekday:
-            result = weekday_name(_dt.date.fromisoformat(args.weekday))
+        elif args.weekday is not None:
+            try:
+                date = _dt.date.fromisoformat(args.weekday)
+            except ValueError:
+                raise ValueError(
+                    "--weekday expects a valid date (YYYY-MM-DD), got %r" % args.weekday
+                ) from None
+            result = weekday_name(date)
         elif args.humanize:
             result = humanize(_span(args.humanize), future=True)
         elif args.ago:
